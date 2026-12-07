@@ -9,10 +9,9 @@
 ## Índice
 
 - [Tablas](tablas.md)
-- [Convenciones de nombre](convenciones.md)
-- [Medidas de ventas (Click)](medidas-ventas-click.md)
-- [Medidas de pedidos, envíos, rotura y SINT](medidas-pedidos.md)
-- [Medidas de márgenes y costes](medidas-margenes-costes.md)
+- [Glosario](glosario.md)
+- [Métricas originales del modelo](metricas_originales.md)
+- [Métricas extendidas de los informes (873 medidas)](metricas-extendidas.md)
 
 ## Limitaciones de la exportación
 

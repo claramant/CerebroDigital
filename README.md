@@ -17,16 +17,6 @@ Conocimientos del equipo de Data sobre el modelo semántico de ventas ecommerce:
 - [Métricas originales](modelo-ventas-ecommerce/metricas_originales.md): medidas base del modelo.
 - [Métricas extendidas](modelo-ventas-ecommerce/metricas-extendidas.md): 873 medidas de 9 informes.
 
-## Modelo semántico
-
-- **Workspace:** PB_Data
-- **Modelo:** PB ECOM - DS008 - Ventas Ecommerce
-- **Conexión XMLA:** `powerbi://api.powerbi.com/v1.0/myorg/PB_Data`
-
-## Uso del agente
-
-El agente se conecta al modelo con el MCP de Power BI (`ConnectFabric`, con `workspaceName=PB_Data` y `semanticModelName="PB ECOM - DS008 - Ventas Ecommerce"`). Las consultas son de solo lectura.
-
 ## Pendientes
 
 - Confirmar la versión de las medidas de devoluciones (`TODAY()-364` o `TODAY()-365`).

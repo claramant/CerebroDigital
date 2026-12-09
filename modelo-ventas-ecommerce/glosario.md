@@ -141,7 +141,7 @@ Cuenta de productos (MCC y campaña) con venta en el periodo 1S. Usa `FILTER` y 
 
 ## 7. Rotura
 
-La rotura mide la fragmentación de pedidos: cuántos subpedidos genera cada pedido. Según el glosario corporativo (Glomen), es el porcentaje de pedidos que dan lugar a más de un subpedido. No es demanda no servida.
+La rotura mide la fragmentación de pedidos: cuántos subpedidos genera cada pedido. Es el porcentaje de pedidos que dan lugar a más de un subpedido. No es demanda no servida.
 
 **Pendiente:** la fórmula `DIVIDE(Numero de Subpedidos, Numero de Pedidos) - 1` mide subpedidos adicionales por pedido, no la proporción de pedidos fragmentados. Confirmar si esa es la intención.
 
@@ -175,11 +175,22 @@ En Drop Point, el valor en la tabla es "Drop point" (con minúscula). El resto u
 
 ## 9. SINT
 
-Según el glosario corporativo (Glomen), la venta SINT es la venta neta de devoluciones, servida con stock de tienda física para un pedido online. Excluye los IPOD. En las medidas aparece en dos formas:
+La venta SINT es la venta neta de devoluciones, servida con stock de tienda física para un pedido online. Excluye los IPOD. En las medidas aparece en dos formas:
 
 - **Numero de Subpedidos SINT** y **Ventas: Unidades Sint**: subpedidos o unidades con el tipo SINT.
 - **% SINT (uds)**: `DIVIDE(Ventas: Unidades Sint, Ventas: Unidades)`.
 - **% SINT (uds) A1**, **% SINT (uds) YOY p.p.** y versiones Acum 1S: mismo patrón que la rotura.
+
+### SINT+
+
+SINT+ es un modelo logístico de picking transfer de tienda a almacén. El almacén hace llegar el pedido final al usuario.
+
+Diferencia con SINT:
+
+- **SINT**: la tienda física prepara y expide el pedido final al cliente.
+- **SINT+**: la tienda envía las unidades al almacén mediante picking transfer, y el almacén completa y expide el pedido al cliente.
+
+_Fuentes verificadas:_ `ecommercedoc-457-omnichannel-otros-enlaces-indice.md`, `ecommercedoc-451-omnichannel-proc-ops-indice.md`, `ecommercedoc-82-fulfillment-ecommerce.md`
 
 **Pendiente:** confirmar qué filtro aplica el cuerpo truncado de `Numero de Subpedidos SINT`, si `Ventas: Unidades Sint` es neta de devoluciones y si el modelo excluye realmente los IPOD.
 
@@ -193,7 +204,7 @@ Según el glosario corporativo (Glomen), la venta SINT es la venta neta de devol
 
 Cada una tiene versiones Acum 1S, Acum 4S, mmdd com A1 y YOY.
 
-Según el glosario corporativo (Glomen), la venta ecommerce incluye los pedidos formalizados con o sin facturación, excluye cancelados y reposición, e incluye los IPOD.
+La venta ecommerce incluye los pedidos formalizados con o sin facturación, excluye cancelados y reposición, e incluye los IPOD. En este dataset, los IPOD se excluyen siempre.
 
 "Facturada" es la venta facturada. La carpeta `Ventas\Facturada-Prescriptora` no aparece en la exportación, así que sus medidas no están documentadas aquí.
 
@@ -274,7 +285,7 @@ Solo modelo, calidad, color. Sin información de producto, talla y campaña
 
 ### Dobles referencias
 
-Según el glosario corporativo (Glomen), un producto físicamente idéntico necesita varios códigos internos (MOCAs distintos) por razones operativas. Se crea un artículo hijo con referencia propia, vinculado a un padre. Comercial y físicamente es el mismo producto, pero internamente son artículos diferentes. Todos comparten el mismo artículo padre.
+Un producto físicamente idéntico necesita varios códigos internos (MOCAs distintos) por razones operativas. Se crea un artículo hijo con referencia propia, vinculado a un padre. Comercial y físicamente es el mismo producto, pero internamente son artículos diferentes. Todos comparten el mismo artículo padre.
 
 Motivos por los que se crean:
 
@@ -298,6 +309,8 @@ Hay diferentes criterios para agrupar estos artículos, que podemos ver en esta 
 En este dataset, los campos `PARENT_SKU`,`PARENT_PARTNUMBER`, `PARENT_MODEL`, `PARENT_QUALITY` y `PARENT_COLOR` se han obtenido a partir del criterio comercial. 
 Aparte tenemos los campos `PARENT_DISTRIBUCION_SKU`,`PARENT_DISTRIBUCION_PARTNUMBER`, `PARENT_DISTRIBUCION_MODEL`, `PARENT_DISTRIBUCION_QUALITY` y `PARENT_DISTRIBUCION_COLOR` con el criterio distribución. No tenemos información de los PARENT con criterio .COM en este dataset.
 
+Existe además otro tipo de doble referencia multicampaña. Para este dataset no afecta.
+
 Todos los SKU deberían apuntar a un PARENT_SKU. Si no hay varios ID para ese artículo SKU=PARENT_SKU. Los casos que aparecen en blanco el PARENT_SKU es debido a errores en la tabla UNIFIED_DATA.MASTER.V_DIM_MOCACO_DOUBLE_RFC
 
 - `PARENT_SKU` tiene valor en 317.069 de 317.637 filas. Casi todos los SKU apuntan a un SKU padre.
@@ -311,9 +324,9 @@ Dos artículos pueden ser dobles referencias a nivel comercial pero no a nivel d
 
 ### Impacto en el modelo
 
-Sin consolidar por padre, un producto con 3 referencias hijas aparece como 3 artículos con ventas divididas. Para la venta real del producto, agrupar por `PARENT_MODEL + PARENT_QUALITY + PARENT_COLOR`. La relación es por campaña: puede cambiar entre V2026 e I2026.
+Sin consolidar por padre, un producto con 3 referencias hijas aparece como 3 artículos con ventas divididas. Para la venta real del producto, agrupar por `PARENT_MODEL + PARENT_QUALITY + PARENT_COLOR`. La relación se define por campaña, así que puede cambiar entre V2026 e I2026.
 
-**Pendiente:** confirmar si alguna medida DAX usa los campos `PARENT_*` (podrían estar en las líneas 398-771 ausentes de la exportación) y definir los tipos de artículo de negocio.
+**Pendiente:** confirmar si alguna medida DAX usa los campos `PARENT_*` (podrían estar en las líneas 398-771 ausentes de la exportación) y definir los tipos de artículo de negocio. Raquel Gomez explicará el caso concreto de petite y tall.
 
 ## 14. Relaciones entre tablas
 

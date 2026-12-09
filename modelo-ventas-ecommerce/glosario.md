@@ -181,6 +181,17 @@ La venta SINT es la venta neta de devoluciones, servida con stock de tienda fís
 - **% SINT (uds)**: `DIVIDE(Ventas: Unidades Sint, Ventas: Unidades)`.
 - **% SINT (uds) A1**, **% SINT (uds) YOY p.p.** y versiones Acum 1S: mismo patrón que la rotura.
 
+### SINT+
+
+SINT+ es un modelo logístico de picking transfer de tienda a almacén. El almacén hace llegar el pedido final al usuario.
+
+Diferencia con SINT:
+
+- **SINT**: la tienda física prepara y expide el pedido final al cliente.
+- **SINT+**: la tienda envía las unidades al almacén mediante picking transfer, y el almacén completa y expide el pedido al cliente.
+
+_Fuentes verificadas:_ `ecommercedoc-457-omnichannel-otros-enlaces-indice.md`, `ecommercedoc-451-omnichannel-proc-ops-indice.md`, `ecommercedoc-82-fulfillment-ecommerce.md`
+
 **Pendiente:** confirmar qué filtro aplica el cuerpo truncado de `Numero de Subpedidos SINT`, si `Ventas: Unidades Sint` es neta de devoluciones y si el modelo excluye realmente los IPOD.
 
 ## 10. Ventas Click y Facturada

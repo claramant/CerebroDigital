@@ -193,7 +193,7 @@ La venta SINT es la venta neta de devoluciones, servida con stock de tienda fís
 
 Cada una tiene versiones Acum 1S, Acum 4S, mmdd com A1 y YOY.
 
-La venta ecommerce incluye los pedidos formalizados con o sin facturación, excluye cancelados y reposición, e incluye los IPOD.
+La venta ecommerce incluye los pedidos formalizados con o sin facturación, excluye cancelados y reposición, e incluye los IPOD. En este dataset, los IPOD se excluyen siempre.
 
 "Facturada" es la venta facturada. La carpeta `Ventas\Facturada-Prescriptora` no aparece en la exportación, así que sus medidas no están documentadas aquí.
 
@@ -298,6 +298,8 @@ Hay diferentes criterios para agrupar estos artículos, que podemos ver en esta 
 En este dataset, los campos `PARENT_SKU`,`PARENT_PARTNUMBER`, `PARENT_MODEL`, `PARENT_QUALITY` y `PARENT_COLOR` se han obtenido a partir del criterio comercial. 
 Aparte tenemos los campos `PARENT_DISTRIBUCION_SKU`,`PARENT_DISTRIBUCION_PARTNUMBER`, `PARENT_DISTRIBUCION_MODEL`, `PARENT_DISTRIBUCION_QUALITY` y `PARENT_DISTRIBUCION_COLOR` con el criterio distribución. No tenemos información de los PARENT con criterio .COM en este dataset.
 
+Existe además otro tipo de doble referencia multicampaña. Para este dataset no afecta.
+
 Todos los SKU deberían apuntar a un PARENT_SKU. Si no hay varios ID para ese artículo SKU=PARENT_SKU. Los casos que aparecen en blanco el PARENT_SKU es debido a errores en la tabla UNIFIED_DATA.MASTER.V_DIM_MOCACO_DOUBLE_RFC
 
 - `PARENT_SKU` tiene valor en 317.069 de 317.637 filas. Casi todos los SKU apuntan a un SKU padre.
@@ -311,9 +313,9 @@ Dos artículos pueden ser dobles referencias a nivel comercial pero no a nivel d
 
 ### Impacto en el modelo
 
-Sin consolidar por padre, un producto con 3 referencias hijas aparece como 3 artículos con ventas divididas. Para la venta real del producto, agrupar por `PARENT_MODEL + PARENT_QUALITY + PARENT_COLOR`. La relación es por campaña: puede cambiar entre V2026 e I2026.
+Sin consolidar por padre, un producto con 3 referencias hijas aparece como 3 artículos con ventas divididas. Para la venta real del producto, agrupar por `PARENT_MODEL + PARENT_QUALITY + PARENT_COLOR`. La relación se define por campaña, así que puede cambiar entre V2026 e I2026.
 
-**Pendiente:** confirmar si alguna medida DAX usa los campos `PARENT_*` (podrían estar en las líneas 398-771 ausentes de la exportación) y definir los tipos de artículo de negocio.
+**Pendiente:** confirmar si alguna medida DAX usa los campos `PARENT_*` (podrían estar en las líneas 398-771 ausentes de la exportación) y definir los tipos de artículo de negocio. Raquel Gomez explicará el caso concreto de petite y tall.
 
 ## 14. Relaciones entre tablas
 

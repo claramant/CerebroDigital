@@ -317,16 +317,38 @@ Sin consolidar por padre, un producto con 3 referencias hijas aparece como 3 art
 Hay diferentes tipos de productos que podemos analizar a partir de este dataset:
 
 **STWD**:
+Consideramos artículos STWD los que cumplen alguna de estas dos condiciones:
+- select distinct a.id_article, desc_label_collection from UNIFIED_DATA.MASTER.V_FACT_ARTICLE_LABEL_ALARM a
+left join UNIFIED_DATA.MASTER.V_DIM_LABEL l
+on a.id_label = l.id_label
+where id_label_type = 79
+and desc_label_collection = 'STWD'
+-select id_article, desc_special_labelling,*
+from UNIFIED_DATA.MASTER.V_DIM_ARTICLE_ATTRIBUTES
+where desc_special_labelling = 'STWD'
+
 **Mix&Match**:
+Consideramos pedidos Mix%Match a los que cumplen los sigueintes criterios:
+- Sus artículos tienen la promocion Crea tu pack asignada
+  select distinct to_number(order_id) as order_id, country_id FROM DATAWAREHOUSE_PULL.DMECOMMERCE_COMERCIAL_VIEWS.V_PROMOTIONS_ORDERS
+WHERE UPPER(PROMOTION_NAME) LIKE '%TU PACK%'
+- Además el importe de de descuento tiene que ser 5 o 10 en todos los países, menos en EEUU que es 5,10 o 15.
+  
 **Licencias**:
+Consideramos artículos de licencia cuando se cumple las siguiente condición:
+select id_article, id_licence,*
+FROM UNIFIED_DATA.MASTER.V_DIM_ARTICLE_ATTRIBUTES
+where id_licence <> -1
+
 **Exclusivos Online**:
+Consideramos artículos exclusivos online los que cumplen la siguiente condición:
+(COD_QUALITY >= 400 AND COD_QUALITY < 500) or COD_QUALITY >= 900 
+
 **Petite / Tall**:
 Algunos artículos tipo pantalón tienen la opción de elegir entre largo Standard, Petite o Tall. Esta información se obtiene de ID_SPECIAL_LENGTH DE UNIFIED_DATA.MASTER.V_DIM_ARTICLE_ATTRIBUTES.
 - Según el criterio de doble referencia comercial, la versión del artículo Standard, Petite o Tall, se considera el mismo artículo. Es decir, el padre sería el artículo Standard y los hijos Petite y Tall. Esto debería ser así pero no siempre se cumple, en las tablas te puedes encontrar artículos padre como tall por ejemplo.
-- Según el criterio doble referencia distribución estos artículos son artículos distintos (se tienen que contar de manera independiente para stock por ejemplo) por tanto los artículos padre e hijo siempre tendraá el mismo special length.
+- Según el criterio doble referencia distribución estos artículos son artículos distintos (se tienen que contar de manera independiente para stock por ejemplo) por tanto los artículos padre e hijo siempre tendrán el mismo special length.
 Este es el motivo por el que incluimos en este dataset los datos de los padres con criterio distribución, necesitamos poder mostrar los datos agrupados a dobles referencias pero diferenciando entre petite/tall/standard.
-
-**Género**:
 
 ## 14. Relaciones entre tablas
 

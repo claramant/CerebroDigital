@@ -295,9 +295,6 @@ Hay diferentes criterios para agrupar estos artículos, que podemos ver en esta 
 2) Distribución: ID_DOUBLE_RFC_VISIBILITY = 2
 3) .COM: ID_DOUBLE_RFC_VISIBILITY = 3
 
-En este dataset, los campos `PARENT_SKU`,`PARENT_PARTNUMBER`, `PARENT_MODEL`, `PARENT_QUALITY` y `PARENT_COLOR` se han obtenido a partir del criterio comercial. 
-Aparte tenemos los campos `PARENT_DISTRIBUCION_SKU`,`PARENT_DISTRIBUCION_PARTNUMBER`, `PARENT_DISTRIBUCION_MODEL`, `PARENT_DISTRIBUCION_QUALITY` y `PARENT_DISTRIBUCION_COLOR` con el criterio distribución. No tenemos información de los PARENT con criterio .COM en este dataset.
-
 Todos los SKU deberían apuntar a un PARENT_SKU. Si no hay varios ID para ese artículo SKU=PARENT_SKU. Los casos que aparecen en blanco el PARENT_SKU es debido a errores en la tabla UNIFIED_DATA.MASTER.V_DIM_MOCACO_DOUBLE_RFC
 
 - `PARENT_SKU` tiene valor en 317.069 de 317.637 filas. Casi todos los SKU apuntan a un SKU padre.
@@ -314,6 +311,19 @@ Dos artículos pueden ser dobles referencias a nivel comercial pero no a nivel d
 Sin consolidar por padre, un producto con 3 referencias hijas aparece como 3 artículos con ventas divididas. Para la venta real del producto, agrupar por `PARENT_MODEL + PARENT_QUALITY + PARENT_COLOR`. La relación es por campaña: puede cambiar entre V2026 e I2026.
 
 **Pendiente:** confirmar si alguna medida DAX usa los campos `PARENT_*` (podrían estar en las líneas 398-771 ausentes de la exportación) y definir los tipos de artículo de negocio.
+
+### Analisis productos
+
+Hay diferentes tipos de productos que podemos analizar a partir de este dataset:
+
+**STWD**:
+**Mix&Match**:
+**Licencias**:
+**Exclusivos Online**:
+**Petite / Tall**:
+Algunos artículos tipo pantalón tienen la opción de elegir entre largo Standard, Petite o Tall. Esta información se obtiene de 
+
+**Género**:
 
 ## 14. Relaciones entre tablas
 

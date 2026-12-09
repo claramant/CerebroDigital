@@ -238,11 +238,49 @@ Notas verificadas:
 - `PRODUCT_LINE = 'PULL & BEAR'` aparece con `PRODUCT = 'CALZADO'`. El resto de líneas de la muestra está en `ROPA`.
 - Ninguna `FAMILY` ni `SUBFAMILY` contiene "MOCA" ni "DOBLE".
 
-### Dobles referencias y SKU padre
+### Identificadores de articulos
+
+- **SKU**:
+El campo SKU está formado por:
+- Producto[1]
+- Modelo[4]
+- Calidad[3]
+- Color[3]
+- Talla[2]
+- Guión[-]
+- Campaña[4]
+Ejemplo:
+SKU = 0768853042705-V2024
+Producto=0
+Modelo=7688
+Calidad=530
+Color=427
+Talla=05
+Campaña= V2024
+
+- **PARTNUMBER**:
+Igual que el campo SKU pero sin la información de talla.
+
+- **MCC**:
+Solo modelo, calidad, color. Sin información de producto, talla y campaña
+
+### Dobles referencias
+
+Las dobles referencias son artículos que son lo mismo pero tienen distinto ID. Todos estos artículos comparten el mismo artículo padre. La información de esta agrupación a doble referencia se encuentra en la siguiente tabla:
+UNIFIED_DATA.MASTER.V_DIM_MOCACO_DOUBLE_RFC
+
+Hay diferentes criterios para agrupar estos artículos, que podemos ver en esta tabla: UNIFIED_DATA.MASTER.V_DIM_DOUBLE_RFC_VISIBILITY
+
+1) Comercial: ID_DOUBLE_RFC_VISIBILITY = 1
+2) Distribución: ID_DOUBLE_RFC_VISIBILITY = 2
+3) .COM: ID_DOUBLE_RFC_VISIBILITY = 3
+
+En este dataset, los campos `PARENT_SKU`,`PARENT_PARTNUMBER`, `PARENT_MODEL`, `PARENT_QUALITY` y `PARENT_COLOR` se han obtenido a partir del criterio comercial. 
+Aparte tenemos los campos `PARENT_DISTRIBUCION_SKU`,`PARENT_DISTRIBUCION_PARTNUMBER`, `PARENT_DISTRIBUCION_MODEL`, `PARENT_DISTRIBUCION_QUALITY` y `PARENT_DISTRIBUCION_COLOR` con el criterio distribución. No tenemos información de los PARENT con criterio .COM en este dataset.
+
+Todos los SKU deberían apuntar a un PARENT_SKU. Si no hay varios ID para ese artículo SKU=PARENT_SKU. Los casos que aparecen en blanco el PARENT_SKU es debido a errores en la tabla UNIFIED_DATA.MASTER.V_DIM_MOCACO_DOUBLE_RFC
 
 - `PARENT_SKU` tiene valor en 317.069 de 317.637 filas. Casi todos los SKU apuntan a un SKU padre.
-- `PARENT_PARTNUMBER`, `PARENT_MODEL`, `PARENT_QUALITY` y `PARENT_COLOR` describen ese padre.
-- Hay 266.176 valores distintos de `PARENT_DISTRIBUCION_SKU`. Las columnas `PARENT_DISTRIBUCION_*` no están documentadas.
 
 **Pendiente:** definir los tipos de artículo de negocio (por ejemplo, mocasines), la regla de dobles referencias y qué medidas del informe de Online desglosan ventas por tipo y qué columna usan.
 

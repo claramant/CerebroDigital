@@ -7,7 +7,7 @@ Conocimientos del equipo de Data sobre el modelo semántico de ventas ecommerce:
 | Ruta | Descripción |
 |---|---|
 | [modelo-ventas-ecommerce/](modelo-ventas-ecommerce/README.md) | Documentación del modelo semántico PB ECOM - DS008 - Ventas Ecommerce. |
-| [.github/agents/ventas-ecommerce-modelo.agent.md](.github/agents/ventas-ecommerce-modelo.agent.md) | Agente de Copilot especializado en el modelo, que consulta Power BI en vivo. |
+| [.github/agents/ventas-ecommerce-modelo.agent.md](.github/agents/ventas-ecommerce-modelo.agent.md) | Agente de Copilot especializado en el modelo. |
 
 ## Documentación del modelo
 

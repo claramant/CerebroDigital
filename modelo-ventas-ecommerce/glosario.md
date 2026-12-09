@@ -112,7 +112,7 @@ Como `ID_FECHA` es de tipo fecha, 7 y 28 equivalen a días naturales.
 
 ### Numero de Pedidos
 
-Pedidos distintos con movimiento de tipo venta:
+Pedidos distintos con movimiento de tipo venta. El glosario corporativo (Glomen) define pedido ecommerce excluyendo cancelados y reposición; no está confirmado que el filtro `VENTA` aplique esa misma regla.
 
 ```dax
 CALCULATE(DISTINCTCOUNT(PEDIDOS_DEVOS[ID_PEDIDO]), TIPO_MOVIMIENTO[DESCRIPCION] = "VENTA")
@@ -141,7 +141,9 @@ Cuenta de productos (MCC y campaña) con venta en el periodo 1S. Usa `FILTER` y 
 
 ## 7. Rotura
 
-La rotura mide demanda no servida (definición de la carpeta `Pedidos\Rotura` en el agente).
+La rotura mide la fragmentación de pedidos: cuántos subpedidos genera cada pedido. Según el glosario corporativo (Glomen), es el porcentaje de pedidos que dan lugar a más de un subpedido. No es demanda no servida.
+
+**Pendiente:** la fórmula `DIVIDE(Numero de Subpedidos, Numero de Pedidos) - 1` mide subpedidos adicionales por pedido, no la proporción de pedidos fragmentados. Confirmar si esa es la intención.
 
 - **Rotura %**: `DIVIDE(Numero de Subpedidos, Numero de Pedidos) - 1`
 - **Rotura % A1**: igual sobre el año anterior, con `USERELATIONSHIP`.
@@ -173,13 +175,13 @@ En Drop Point, el valor en la tabla es "Drop point" (con minúscula). El resto u
 
 ## 9. SINT
 
-Término sin definición de negocio confirmada. En las medidas aparece en dos formas:
+Según el glosario corporativo (Glomen), la venta SINT es la venta neta de devoluciones, servida con stock de tienda física para un pedido online. Excluye los IPOD. En las medidas aparece en dos formas:
 
 - **Numero de Subpedidos SINT** y **Ventas: Unidades Sint**: subpedidos o unidades con el tipo SINT.
 - **% SINT (uds)**: `DIVIDE(Ventas: Unidades Sint, Ventas: Unidades)`.
 - **% SINT (uds) A1**, **% SINT (uds) YOY p.p.** y versiones Acum 1S: mismo patrón que la rotura.
 
-**Pendiente:** confirmar qué significa SINT para negocio y qué filtro aplica el cuerpo truncado de `Numero de Subpedidos SINT`.
+**Pendiente:** confirmar qué filtro aplica el cuerpo truncado de `Numero de Subpedidos SINT`, si `Ventas: Unidades Sint` es neta de devoluciones y si el modelo excluye realmente los IPOD.
 
 ## 10. Ventas Click y Facturada
 
@@ -190,6 +192,8 @@ Término sin definición de negocio confirmada. En las medidas aparece en dos fo
 - **Ventas: Unidades**: `SUM(PEDIDOS_DEVOS[UNIDADES])`.
 
 Cada una tiene versiones Acum 1S, Acum 4S, mmdd com A1 y YOY.
+
+Según el glosario corporativo (Glomen), la venta ecommerce incluye los pedidos formalizados con o sin facturación, excluye cancelados y reposición, e incluye los IPOD.
 
 "Facturada" es la venta facturada. La carpeta `Ventas\Facturada-Prescriptora` no aparece en la exportación, así que sus medidas no están documentadas aquí.
 
@@ -214,7 +218,12 @@ Cada una tiene versiones Acum 1S, Acum 4S, mmdd com A1 y YOY.
 
 ## 12. Tráfico
 
-La tabla `TRAFICO` tiene visitas (`NUM_VISITAS`) por fecha, país y dispositivo. La carpeta `Trafico` (tráfico, conversión, variación de tráfico y € generado por visita) no aparece en la exportación, así que sus fórmulas no se documentan aquí.
+La tabla `TRAFICO` tiene visitas (`NUM_VISITAS`) por fecha, país y dispositivo. Definiciones corporativas (Glomen):
+
+- **Visita**: sesión que termina tras 60 minutos sin actividad.
+- **Tasa de conversión**: pedidos ecommerce / visitas.
+
+La carpeta `Trafico` (tráfico, conversión, variación de tráfico y € generado por visita) no aparece en la exportación, así que sus fórmulas no se documentan aquí.
 
 ## 13. Artículos: jerarquía, tipos y dobles referencias
 
@@ -229,12 +238,13 @@ Fuente: `DATAWAREHOUSE_PULL.PB_ECOMMERCE.V_DIM_ARTICULO_TALLA_COLOR` (vista de o
 | SECTION | 3 | Sección |
 | FAMILY | 64 | Familia |
 | SUBFAMILY | 140 | Subfamilia |
-| MCC | 41.751 | Código de categoría de compra |
+| MCC | 41.751 | MoCaCo: modelo, calidad y color (glosario corporativo Glomen). |
 | PURCHASE_GROUP | | Grupo de compra |
 
 Notas verificadas:
 - `PRODUCT_LINE = 'PULL & BEAR'` aparece con `PRODUCT = 'CALZADO'`. El resto de líneas de la muestra está en `ROPA`.
 - Ninguna `FAMILY` ni `SUBFAMILY` contiene "MOCA" ni "DOBLE".
+- Según Glomen, MOCA es Modelo + Calidad, no un tipo de producto.
 
 ### Identificadores de articulos
 
@@ -264,7 +274,19 @@ Solo modelo, calidad, color. Sin información de producto, talla y campaña
 
 ### Dobles referencias
 
-Las dobles referencias son artículos que son lo mismo pero tienen distinto ID. Todos estos artículos comparten el mismo artículo padre. La información de esta agrupación a doble referencia se encuentra en la siguiente tabla:
+Según el glosario corporativo (Glomen), un producto físicamente idéntico necesita varios códigos internos (MOCAs distintos) por razones operativas. Se crea un artículo hijo con referencia propia, vinculado a un padre. Comercial y físicamente es el mismo producto, pero internamente son artículos diferentes. Todos comparten el mismo artículo padre.
+
+Motivos por los que se crean:
+
+| Motivo | Ejemplo |
+|---|---|
+| Mismo artículo | Recompra del mismo producto, cambio de proveedor |
+| Exclusivo | Mismo producto reservado para mercados específicos (se bloquea el padre en el resto) |
+| Reoperación | Artículo que necesita reprocesado (p. ej. etiquetado específico para un mercado) |
+| Exclusivo BABY/China | Etiquetado específico para Niño en mercado chino |
+| Prioritario mercados | Envío prioritario a ciertos mercados por decisión comercial |
+
+La información de esta agrupación se encuentra en la siguiente tabla:
 UNIFIED_DATA.MASTER.V_DIM_MOCACO_DOUBLE_RFC
 
 Hay diferentes criterios para agrupar estos artículos, que podemos ver en esta tabla: UNIFIED_DATA.MASTER.V_DIM_DOUBLE_RFC_VISIBILITY
@@ -280,7 +302,18 @@ Todos los SKU deberían apuntar a un PARENT_SKU. Si no hay varios ID para ese ar
 
 - `PARENT_SKU` tiene valor en 317.069 de 317.637 filas. Casi todos los SKU apuntan a un SKU padre.
 
-**Pendiente:** definir los tipos de artículo de negocio (por ejemplo, mocasines), la regla de dobles referencias y qué medidas del informe de Online desglosan ventas por tipo y qué columna usan.
+### Dos visibilidades
+
+- `PARENT_SKU` es el padre comercial (visibilidad 1). Sirve para análisis de ventas, rankings y profundidad.
+- `PARENT_DISTRIBUCION_SKU` es el padre logístico (visibilidad 2). Sirve para stock, reparto y almacén.
+
+Dos artículos pueden ser dobles referencias a nivel comercial pero no a nivel distribución, o al revés. Por eso hay 317.069 filas con padre comercial y 266.176 valores distintos de padre logístico.
+
+### Impacto en el modelo
+
+Sin consolidar por padre, un producto con 3 referencias hijas aparece como 3 artículos con ventas divididas. Para la venta real del producto, agrupar por `PARENT_MODEL + PARENT_QUALITY + PARENT_COLOR`. La relación es por campaña: puede cambiar entre V2026 e I2026.
+
+**Pendiente:** confirmar si alguna medida DAX usa los campos `PARENT_*` (podrían estar en las líneas 398-771 ausentes de la exportación) y definir los tipos de artículo de negocio.
 
 ## 14. Relaciones entre tablas
 
@@ -301,7 +334,7 @@ La vista `PB_ECOMMERCE.V_FACT_VENTAS_SIN_COSTES` no tiene columna de país ni de
 - Varias expresiones están truncadas (`/* Lines ... omitted */`). Cada medida lo indica.
 - Las carpetas `Ventas\Facturada-Prescriptora` y `Trafico` no aparecen en la exportación.
 - Las columnas completas de cada tabla y sus relaciones no están documentadas.
-- SINT y Excepcion Filtro no tienen significado de negocio confirmado.
+- Excepcion Filtro no tiene significado de negocio confirmado. SINT tiene definición corporativa (sección 9), pero no el filtro de sus medidas.
 - La medida `Numero de MCC-Camp con venta 1S` tiene cuerpo truncado.
 
 ## 16. Glosario alfabético
@@ -311,19 +344,20 @@ La vista `PB_ECOMMERCE.V_FACT_VENTAS_SIN_COSTES` no tiene columna de país ni de
 - **Acum FY Actual**: acumulado del año fiscal. Citado en la ficha del agente.
 - **ARTICULO_MCC**: tabla de artículos. [Sección 13](#13-artículos-jerarquía-tipos-y-dobles-referencias).
 - **Cesta Media**: importe medio por pedido. [Sección 6](#6-pedidos-subpedidos-y-unidades).
-- **Dobles referencias**: pendiente de definición. [Sección 13](#13-artículos-jerarquía-tipos-y-dobles-referencias).
+- **Dobles referencias**: artículos con distinto código interno que comparten padre. [Sección 13](#13-artículos-jerarquía-tipos-y-dobles-referencias).
 - **Drop point**: tipo de envío. [Sección 8](#8-envíos-y-free-shipping).
 - **Excepcion Filtro**: medidas con filtro especial. [Sección 5](#5-convenciones-de-nombre).
 - **Free shipping**: envío gratuito. [Sección 8](#8-envíos-y-free-shipping).
 - **FECHA_MISMO_DIA_COMERCIAL**: fecha del mismo día comercial del año anterior. [Sección 4](#4-calendario-y-fechas).
 - **ID_FECHA**: clave de fecha. [Sección 4](#4-calendario-y-fechas).
+- **MCC**: MoCaCo, modelo, calidad y color. [Sección 13](#13-artículos-jerarquía-tipos-y-dobles-referencias).
 - **mmdd com A1**: mismo día comercial del año anterior. [Sección 5](#5-convenciones-de-nombre).
 - **Numero de Pedidos**: pedidos distintos de venta. [Sección 6](#6-pedidos-subpedidos-y-unidades).
 - **Numero de Subpedidos**: cuenta de filas de pedidos. [Sección 6](#6-pedidos-subpedidos-y-unidades).
 - **p.p.**: puntos porcentuales. [Sección 5](#5-convenciones-de-nombre).
 - **PEDIDOS_DEVOS**: tabla principal de ventas. [Sección 3](#3-tablas-y-su-papel).
-- **Rotura %**: demanda no servida. [Sección 7](#7-rotura).
-- **SINT**: tipo de subpedido o unidad. Pendiente. [Sección 9](#9-sint).
+- **Rotura %**: fragmentación de pedidos (subpedidos por pedido). [Sección 7](#7-rotura).
+- **SINT**: venta online servida con stock de tienda física. [Sección 9](#9-sint).
 - **TIPO ENVIO**: tabla de tipos de envío. [Sección 8](#8-envíos-y-free-shipping).
 - **USERELATIONSHIP**: función DAX que activa una relación inactiva. [Sección 4](#4-calendario-y-fechas).
 - **V_DIM_TIEMPO**: calendario. [Sección 4](#4-calendario-y-fechas).

@@ -321,7 +321,10 @@ Hay diferentes tipos de productos que podemos analizar a partir de este dataset:
 **Licencias**:
 **Exclusivos Online**:
 **Petite / Tall**:
-Algunos artículos tipo pantalón tienen la opción de elegir entre largo Standard, Petite o Tall. Esta información se obtiene de 
+Algunos artículos tipo pantalón tienen la opción de elegir entre largo Standard, Petite o Tall. Esta información se obtiene de ID_SPECIAL_LENGTH DE UNIFIED_DATA.MASTER.V_DIM_ARTICLE_ATTRIBUTES.
+- Según el criterio de doble referencia comercial, la versión del artículo Standard, Petite o Tall, se considera el mismo artículo. Es decir, el padre sería el artículo Standard y los hijos Petite y Tall. Esto debería ser así pero no siempre se cumple, en las tablas te puedes encontrar artículos padre como tall por ejemplo.
+- Según el criterio doble referencia distribución estos artículos son artículos distintos (se tienen que contar de manera independiente para stock por ejemplo) por tanto el artículo padre de un tall siempre será otro tall, y así.
+Este es el motivo por el que incluimos en este dataset los datos de los padres con criterio distribución, necesitamos poder mostrar los datos agrupados a dobles referencias pero diferenciando entre petite/tall/standard.
 
 **Género**:
 

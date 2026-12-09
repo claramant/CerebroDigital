@@ -141,7 +141,7 @@ Cuenta de productos (MCC y campaña) con venta en el periodo 1S. Usa `FILTER` y 
 
 ## 7. Rotura
 
-La rotura mide la fragmentación de pedidos: cuántos subpedidos genera cada pedido. Según el glosario corporativo (Glomen), es el porcentaje de pedidos que dan lugar a más de un subpedido. No es demanda no servida.
+La rotura mide la fragmentación de pedidos: cuántos subpedidos genera cada pedido. Es el porcentaje de pedidos que dan lugar a más de un subpedido. No es demanda no servida.
 
 **Pendiente:** la fórmula `DIVIDE(Numero de Subpedidos, Numero de Pedidos) - 1` mide subpedidos adicionales por pedido, no la proporción de pedidos fragmentados. Confirmar si esa es la intención.
 
@@ -175,7 +175,7 @@ En Drop Point, el valor en la tabla es "Drop point" (con minúscula). El resto u
 
 ## 9. SINT
 
-Según el glosario corporativo (Glomen), la venta SINT es la venta neta de devoluciones, servida con stock de tienda física para un pedido online. Excluye los IPOD. En las medidas aparece en dos formas:
+La venta SINT es la venta neta de devoluciones, servida con stock de tienda física para un pedido online. Excluye los IPOD. En las medidas aparece en dos formas:
 
 - **Numero de Subpedidos SINT** y **Ventas: Unidades Sint**: subpedidos o unidades con el tipo SINT.
 - **% SINT (uds)**: `DIVIDE(Ventas: Unidades Sint, Ventas: Unidades)`.
@@ -193,7 +193,7 @@ Según el glosario corporativo (Glomen), la venta SINT es la venta neta de devol
 
 Cada una tiene versiones Acum 1S, Acum 4S, mmdd com A1 y YOY.
 
-Según el glosario corporativo (Glomen), la venta ecommerce incluye los pedidos formalizados con o sin facturación, excluye cancelados y reposición, e incluye los IPOD.
+La venta ecommerce incluye los pedidos formalizados con o sin facturación, excluye cancelados y reposición, e incluye los IPOD.
 
 "Facturada" es la venta facturada. La carpeta `Ventas\Facturada-Prescriptora` no aparece en la exportación, así que sus medidas no están documentadas aquí.
 
@@ -274,7 +274,7 @@ Solo modelo, calidad, color. Sin información de producto, talla y campaña
 
 ### Dobles referencias
 
-Según el glosario corporativo (Glomen), un producto físicamente idéntico necesita varios códigos internos (MOCAs distintos) por razones operativas. Se crea un artículo hijo con referencia propia, vinculado a un padre. Comercial y físicamente es el mismo producto, pero internamente son artículos diferentes. Todos comparten el mismo artículo padre.
+Un producto físicamente idéntico necesita varios códigos internos (MOCAs distintos) por razones operativas. Se crea un artículo hijo con referencia propia, vinculado a un padre. Comercial y físicamente es el mismo producto, pero internamente son artículos diferentes. Todos comparten el mismo artículo padre.
 
 Motivos por los que se crean:
 

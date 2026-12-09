@@ -60,13 +60,11 @@ Los datos proceden de vistas de Snowflake. El origen de cada tabla está en [tab
 
 ### ID_FECHA
 
-Clave de fecha que usan `PEDIDOS_DEVOS` y `VENTA_GLOBAL` para unirse con `V_DIM_TIEMPO`.
-
-**Pendiente:** no está confirmado si es una clave correlativa de días o una clave con formato AAAAMMDD. Esto importa porque, si es AAAAMMDD, restar 7 o 28 no equivale a días naturales.
+Clave de fecha que usan `PEDIDOS_DEVOS` y `VENTA_GLOBAL` para unirse con `V_DIM_TIEMPO`. Es de tipo fecha (DATE), no AAAAMMDD: restar 7 o 28 equivale a días naturales. Verificado en Snowflake (`PB_COMERCIAL.V_DIM_TIEMPO`).
 
 ### FECHA_MISMO_DIA_COMERCIAL
 
-Columna de `V_DIM_TIEMPO` que indica la fecha del mismo día comercial del año anterior. Se usa en una relación inactiva con `PEDIDOS_DEVOS[ID_FECHA]`. Las medidas que la usan activan esa relación con `USERELATIONSHIP`.
+Columna de `V_DIM_TIEMPO` que indica la fecha del mismo día comercial del año anterior. Está desplazada 364 días (52 semanas) respecto a `ID_FECHA`, con el mismo día de la semana. Verificado en Snowflake: 1097 filas, ninguna con desfase de 365 días. Se usa en una relación inactiva con `PEDIDOS_DEVOS[ID_FECHA]`. Las medidas que la usan activan esa relación con `USERELATIONSHIP`.
 
 ### Relación inactiva
 
@@ -86,7 +84,7 @@ Año anterior. Una medida con A1 en el nombre calcula el mismo indicador sobre e
 CALCULATE(..., USERELATIONSHIP(V_DIM_TIEMPO[FECHA_MISMO_DIA_COMERCIAL], PEDIDOS_DEVOS[ID_FECHA]))
 ```
 
-Está confirmado en las expresiones.
+Es un desplazamiento de calendario: no aplica un filtro bilateral sobre el MMDD de ambos periodos. Confirmado en el DAX en vivo de `Ventas: Importe € mmdd com A1`, `Ventas: Importe € Acum 1S mmdd com A1` y `Numero de Pedidos A1`.
 
 ### Acumulados
 
@@ -94,7 +92,7 @@ Está confirmado en las expresiones.
 - **Acum 4S**: últimos 28 días hasta la fecha máxima. Filtro `ID_FECHA <= MAX(ID_FECHA) && ID_FECHA > MAX(ID_FECHA) - 28`.
 - **Acum FY Actual**: acumulado del año fiscal. Citado en la ficha del agente; no aparece en la exportación.
 
-La equivalencia de 7 y 28 con días naturales depende del punto pendiente de `ID_FECHA`.
+Como `ID_FECHA` es de tipo fecha, 7 y 28 equivalen a días naturales.
 
 ### Variaciones
 
@@ -265,7 +263,6 @@ La vista `PB_ECOMMERCE.V_FACT_VENTAS_SIN_COSTES` no tiene columna de país ni de
 - Varias expresiones están truncadas (`/* Lines ... omitted */`). Cada medida lo indica.
 - Las carpetas `Ventas\Facturada-Prescriptora` y `Trafico` no aparecen en la exportación.
 - Las columnas completas de cada tabla y sus relaciones no están documentadas.
-- `ID_FECHA` no está confirmado como clave correlativa o AAAAMMDD.
 - SINT y Excepcion Filtro no tienen significado de negocio confirmado.
 - La medida `Numero de MCC-Camp con venta 1S` tiene cuerpo truncado.
 

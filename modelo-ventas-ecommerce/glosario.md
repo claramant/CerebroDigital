@@ -274,7 +274,19 @@ Solo modelo, calidad, color. Sin información de producto, talla y campaña
 
 ### Dobles referencias
 
-Las dobles referencias son artículos que son lo mismo pero tienen distinto ID. Todos estos artículos comparten el mismo artículo padre. La información de esta agrupación a doble referencia se encuentra en la siguiente tabla:
+Según el glosario corporativo (Glomen), un producto físicamente idéntico necesita varios códigos internos (MOCAs distintos) por razones operativas. Se crea un artículo hijo con referencia propia, vinculado a un padre. Comercial y físicamente es el mismo producto, pero internamente son artículos diferentes. Todos comparten el mismo artículo padre.
+
+Motivos por los que se crean:
+
+| Motivo | Ejemplo |
+|---|---|
+| Mismo artículo | Recompra del mismo producto, cambio de proveedor |
+| Exclusivo | Mismo producto reservado para mercados específicos (se bloquea el padre en el resto) |
+| Reoperación | Artículo que necesita reprocesado (p. ej. etiquetado específico para un mercado) |
+| Exclusivo BABY/China | Etiquetado específico para Niño en mercado chino |
+| Prioritario mercados | Envío prioritario a ciertos mercados por decisión comercial |
+
+La información de esta agrupación se encuentra en la siguiente tabla:
 UNIFIED_DATA.MASTER.V_DIM_MOCACO_DOUBLE_RFC
 
 Hay diferentes criterios para agrupar estos artículos, que podemos ver en esta tabla: UNIFIED_DATA.MASTER.V_DIM_DOUBLE_RFC_VISIBILITY
@@ -290,7 +302,18 @@ Todos los SKU deberían apuntar a un PARENT_SKU. Si no hay varios ID para ese ar
 
 - `PARENT_SKU` tiene valor en 317.069 de 317.637 filas. Casi todos los SKU apuntan a un SKU padre.
 
-**Pendiente:** definir los tipos de artículo de negocio, la regla de dobles referencias y qué medidas del informe de Online desglosan ventas por tipo y qué columna usan.
+### Dos visibilidades
+
+- `PARENT_SKU` es el padre comercial (visibilidad 1). Sirve para análisis de ventas, rankings y profundidad.
+- `PARENT_DISTRIBUCION_SKU` es el padre logístico (visibilidad 2). Sirve para stock, reparto y almacén.
+
+Dos artículos pueden ser dobles referencias a nivel comercial pero no a nivel distribución, o al revés. Por eso hay 317.069 filas con padre comercial y 266.176 valores distintos de padre logístico.
+
+### Impacto en el modelo
+
+Sin consolidar por padre, un producto con 3 referencias hijas aparece como 3 artículos con ventas divididas. Para la venta real del producto, agrupar por `PARENT_MODEL + PARENT_QUALITY + PARENT_COLOR`. La relación es por campaña: puede cambiar entre V2026 e I2026.
+
+**Pendiente:** confirmar si alguna medida DAX usa los campos `PARENT_*` (podrían estar en las líneas 398-771 ausentes de la exportación) y definir los tipos de artículo de negocio.
 
 ## 14. Relaciones entre tablas
 
@@ -321,7 +344,7 @@ La vista `PB_ECOMMERCE.V_FACT_VENTAS_SIN_COSTES` no tiene columna de país ni de
 - **Acum FY Actual**: acumulado del año fiscal. Citado en la ficha del agente.
 - **ARTICULO_MCC**: tabla de artículos. [Sección 13](#13-artículos-jerarquía-tipos-y-dobles-referencias).
 - **Cesta Media**: importe medio por pedido. [Sección 6](#6-pedidos-subpedidos-y-unidades).
-- **Dobles referencias**: pendiente de definición. [Sección 13](#13-artículos-jerarquía-tipos-y-dobles-referencias).
+- **Dobles referencias**: artículos con distinto código interno que comparten padre. [Sección 13](#13-artículos-jerarquía-tipos-y-dobles-referencias).
 - **Drop point**: tipo de envío. [Sección 8](#8-envíos-y-free-shipping).
 - **Excepcion Filtro**: medidas con filtro especial. [Sección 5](#5-convenciones-de-nombre).
 - **Free shipping**: envío gratuito. [Sección 8](#8-envíos-y-free-shipping).

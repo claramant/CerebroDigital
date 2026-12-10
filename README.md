@@ -20,5 +20,4 @@ Conocimientos del equipo de Data sobre el modelo semántico de ventas ecommerce:
 ## Pendientes
 
 - Confirmar la versión de las medidas de devoluciones (`TODAY()-364` o `TODAY()-365`).
-- Confirmar la convención "mmdd com A1".
 - Completar las definiciones pendientes del glosario.
